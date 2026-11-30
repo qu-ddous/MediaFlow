@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Download, Inbox, Trash2, CheckCircle2, Clock, AlertCircle } from "lucide-react";
+import { Download, Inbox, Trash2, CheckCircle2, Clock, AlertCircle, RefreshCw } from "lucide-react";
 import { useDownloadStore } from "@/store/download-store";
 import { useDownloads } from "@/hooks/use-downloads";
 import { ProgressCard } from "./progress-card";
@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 
 export function DownloadQueue() {
-  const { data: serverJobs, isLoading } = useDownloads();
+  const { data: serverJobs, isLoading, refetch } = useDownloads();
   const storeJobs = useDownloadStore((s) => s.activeDownloads);
   const clearCompleted = useDownloadStore((s) => s.clearCompleted);
   const { toast } = useToast();
@@ -73,8 +73,8 @@ export function DownloadQueue() {
     return (
       <EmptyState
         icon={Inbox}
-        title="No active downloads"
-        description="Paste a video, audio, or direct media URL on the homepage to start downloading."
+        title="No active downloads in queue"
+        description="Paste any media link on the homepage or converter to begin real-time stream processing."
       />
     );
   }
@@ -82,55 +82,67 @@ export function DownloadQueue() {
   return (
     <div className="space-y-4">
       {/* Controls & Filter Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-slate-100">
-        <div className="flex items-center gap-1.5 text-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200/70">
+        <div className="inline-flex p-1 rounded-xl bg-slate-100/90 border border-slate-200/70 text-xs">
           <button
             onClick={() => setFilter("all")}
-            className={`px-3 py-1.5 rounded-lg font-semibold transition-colors ${
+            className={`px-3 py-1.5 rounded-lg font-semibold transition-all ${
               filter === "all"
-                ? "bg-slate-900 text-white"
-                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                ? "bg-white text-slate-900 shadow-xs"
+                : "text-slate-600 hover:text-slate-900"
             }`}
           >
-            All ({allJobs.length})
+            All Tasks ({allJobs.length})
           </button>
           <button
             onClick={() => setFilter("active")}
-            className={`px-3 py-1.5 rounded-lg font-semibold transition-colors ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition-all ${
               filter === "active"
-                ? "bg-primary-600 text-white"
-                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                ? "bg-white text-primary-700 shadow-xs"
+                : "text-slate-600 hover:text-slate-900"
             }`}
           >
+            {activeCount > 0 && <span className="h-2 w-2 rounded-full bg-primary-600 animate-ping" />}
             In Progress ({activeCount})
           </button>
           <button
             onClick={() => setFilter("completed")}
-            className={`px-3 py-1.5 rounded-lg font-semibold transition-colors ${
+            className={`px-3 py-1.5 rounded-lg font-semibold transition-all ${
               filter === "completed"
-                ? "bg-emerald-600 text-white"
-                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                ? "bg-white text-emerald-700 shadow-xs"
+                : "text-slate-600 hover:text-slate-900"
             }`}
           >
             Completed ({completedCount})
           </button>
         </div>
 
-        {completedCount > 0 && (
+        <div className="flex items-center gap-3">
           <button
-            onClick={() => setIsClearModalOpen(true)}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-red-600 transition-colors"
+            onClick={() => refetch()}
+            title="Refresh job status"
+            className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-slate-800 transition-colors"
           >
-            <Trash2 className="h-3.5 w-3.5" />
-            Clear Completed
+            <RefreshCw className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Sync</span>
           </button>
-        )}
+
+          {completedCount > 0 && (
+            <button
+              onClick={() => setIsClearModalOpen(true)}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-rose-600 transition-colors px-2 py-1 rounded-lg hover:bg-rose-50"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              Clear Completed
+            </button>
+          )}
+        </div>
       </div>
 
       {/* List */}
-      <div className="space-y-3">
+      <div className="space-y-3.5">
         {filteredJobs.length === 0 ? (
-          <div className="p-8 text-center text-xs text-slate-500 bg-slate-50 rounded-2xl border border-slate-200/60">
+          <div className="p-8 text-center text-xs text-slate-500 bg-white rounded-2xl border border-slate-200/70 shadow-xs">
             No items matching selected filter &quot;{filter}&quot;.
           </div>
         ) : (

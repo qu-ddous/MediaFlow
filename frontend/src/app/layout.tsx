@@ -22,7 +22,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={inter.variable}>
-      <body className="bg-background text-slate-900 antialiased min-h-screen flex flex-col">
+      <body className="font-sans bg-background text-slate-900 antialiased min-h-screen flex flex-col selection:bg-primary-600 selection:text-white">
         <Providers>{children}</Providers>
       </body>
     </html>
